@@ -26,8 +26,10 @@ To get started with ByteLib, you must do the following steps:
 
 ```java
 public final class DimensionPausePlugin extends ByteLibPlugin {
-    // No onEnable / onDisable logic here
-    // Everything goes in lifecycle hooks
+    @Inject
+    public DimensionPausePlugin(Injector injector, PluginMeta meta, Path dataDir, ComponentLogger logger) {
+        super(injector, meta, dataDir, logger);
+    }
 }
 ```
 
