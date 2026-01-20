@@ -70,7 +70,7 @@ Okay, so what is going on here? Well, we're not using CRUD operations because I 
 
 You may have noticed a few things here:
 * `row.get("expiresAt", PaperSqlTypes.INSTANT)`
-* `Param.text(world)
+* `Param.text(world)`
 * `Tables.dimension.param(dimension)`
 
 Let's go over these:
