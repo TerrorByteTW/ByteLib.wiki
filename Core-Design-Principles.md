@@ -53,3 +53,18 @@ This injector:
 * Runs lifecycle hooks
 * Registers commands & listeners
 * Owns SQLite, config, timers, etc.
+
+# Bootstrap Flow (Simplified)
+```text
+Paper loads plugin
+ └─ BytePluginBootstrap.createPlugin()
+     ├─ Create bootstrap injector (CoreModule only)
+     ├─ Construct plugin instance (Paper-managed)
+     ├─ Create child injector:
+     │    - PluginInstanceModule
+     │    - LifecycleModule
+     │    - CommandsModule
+     │    - Plugin wiring modules
+     ├─ Inject members using child injector
+     └─ Return plugin
+```
