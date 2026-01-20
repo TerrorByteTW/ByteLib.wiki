@@ -115,8 +115,7 @@ public final class DimensionPausePlugin extends ByteLibPlugin {
         @Override
         public List<Module> modules(PluginMeta meta, Path dataDir, ComponentLogger logger) {
             return List.of(
-                    new DimensionPauseModule(),
-                    new SqliteModule("dimensionpause.db")
+                    new DimensionPauseModule()
             );
         }
     }
@@ -130,8 +129,7 @@ public static class PluginWiringSetup extends PluginWiring {
     @Override
     public List<Module> modules(PluginMeta meta, Path dataDir, ComponentLogger logger) {
         return List.of(
-                new DimensionPauseModule(),
-                new SqliteModule("dimensionpause.db")
+                new DimensionPauseModule()
         );
     }
 }
