@@ -1,5 +1,5 @@
 # Getting Config
-Coming soon.
+Documentation coming soon.
 
 # Getting Translations
-Coming soon.
+Documentation coming soon.
