@@ -1,5 +1,7 @@
 # Bootstrap a Plugin
 
+"Bootstrapping a plugin" with ByteLib basically just means setting up your plugin to use ByteLib. Because Paper Plugins are loaded a special way, you must configure some aspects of your plugin manually.
+
 To get started with ByteLib, you must do the following steps:
 
 1. Create a `paper-plugin.yml` and list ByteLib's boostraper and loader classes
