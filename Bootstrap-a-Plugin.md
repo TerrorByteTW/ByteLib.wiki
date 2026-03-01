@@ -24,7 +24,7 @@ To get started with ByteLib, you must do the following steps:
   loader: org.reprogle.bytelib.BytePluginLoader
   ```
 
-The `bootstrapper` in a Paper Plugin allows you to change the way your plugin is initialized, allowing you to pass values into your plugin constructor. In ByteLib, the `bootstrapper` is responsible for configuring all the internal Guice modules, injecting dependencies, and more. The ByteLib bootstrapper requires the main class of your plugin to extend `ByteLibPlugin`, which will be done in the next step.
+The `bootstrapper` in a Paper Plugin allows you to change the way your plugin is initialized, allowing you to pass values into your plugin constructor. In ByteLib, the `bootstrapper` is responsible for configuring all the internal Guice modules, injecting dependencies, and more. The ByteLib bootstrapper requires the main class of your plugin to extend `ByteLibPlugin`, which will be done in the next step. 
 
 The `loader` in a Paper Plugin allows the creation of an expected/dynamic environment for your plugin to load into. According to Paper's docs, this only applies to creating the expected classpath for the plugin, e.g. supplying external libraries to the plugin. As of now, ByteLib's loader only adds the BoostedYAML and Google Guice dependencies into the plugin's classpath. It is _not_ configurable yet, but plans to make this configurable in the future are in the works. 
 
@@ -40,6 +40,9 @@ public final class DimensionPausePlugin extends ByteLibPlugin {
     }
 }
 ```
+
+> [!IMPORTANT]
+> It is **crucial** that you **do not inject** `Plugin`, `JavaPlugin`, or your plugin's main class when you need access to the `Plugin` instance. While ByteLib binds those classes to the `ByteLibPlugin` instance, it cannot be guaranteed that Guice will not inject those classes, anyway. Therefore, whenever you need access to the Paper `Plugin` object, **inject `ByteLibPlugin`**!!
 
 3. Create a Module which is used to configure Guice bindings (Example from DimensionPause)
 
