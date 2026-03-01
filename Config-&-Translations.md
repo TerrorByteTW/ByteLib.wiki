@@ -41,10 +41,10 @@ You can reload config files by calling `reload()`, which reloads all config file
 # Getting Translations
 Normally, devs must handle formatting themselves. While ByteLib handles language files automatically, if developers want formatting capabilities, this is a manual process.
 
-ByteLib contains a `MiniMessageTranslator` that can be used to assist with this process.
+ByteLib contains a `MiniMessageTranslator` that can be used to assist with this process. Use of these methods requires injecting `Translator` from ByteLib.
 
 ## Lang > Component translation
-Inject `Translator` from ByteLib and call the `tr()` method on it. This method takes a key, which is the key of the message in your language file, as well as a list of optional `TagResolver`s. `TagResolver` is an Adventure API type, please reference Adventure API's documentation for info on this.
+Call the `tr()` method to automatically handle MiniMessage tags in your lang files. This method takes a key, which is the key of the message in your language file, as well as a list of optional `TagResolver`s. `TagResolver` is an Adventure API type, please reference Adventure API's documentation for info on this.
 
 `tr()` will automatically return the proper message from the currently active language file, handling translating colors and other tags. If your language file contains a `prefix` value, this will be treated as a TagResolver. Any instance of `<prefix>` in your messages will be translated to the value of `prefix` in your language file! 
 
