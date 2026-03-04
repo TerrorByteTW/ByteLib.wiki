@@ -7,7 +7,7 @@ The Lifecycle API allows plugins to have more than one `onEnable()`, `onDisable(
 Using this API is extremely easy. Simply implement the `PluginLifecycle` class from ByteLib and override any of the standard Paper lifecycle events. The constructor for your lifecycle supports Dependency Injection, as do all ByteLib APIs. As with Paper's lifecycle system, you only have to override lifecycle methods you intend on using. 
 
 ## Prioritizing Lifecycles
-If you want to call your lifecycle classes in a particular order, you may set the priority by annotating your Lifecycle class with `@LifecyclePriority(PluginLifecycle.Priority.[PRIORITY])`. Priorities are `LOWEST`, `LOW`, `NORMAL`, `HIGH`, and `HIGHEST`. All lifecycle methods (`onLoad`, `onEnable`, and `onDisable`) are gathered and sorted at runtime, and called in order of highest priority first. Lifecycles with the same priority are not guaranteed to run in any particular order.
+If you want to call your lifecycle classes in a particular order, you may set the priority by annotating your Lifecycle class with `@LifecyclePriority(PluginLifecycle.Priority.[PRIORITY])`. Priorities are `LOWEST`, `LOW`, `NORMAL`, `HIGH`, and `HIGHEST`. All lifecycle methods (`onLoad`, `onEnable`, and `onDisable`) are gathered and sorted at runtime, and called in order of highest priority first. Lifecycles with the same priority are not guaranteed to run in any particular order. All lifecycles are default `NORMAL` priority unless specified, and will therefore be run in random order.
 
 ```java
 @LifecyclePriority(PluginLifecycle.Priority.HIGHEST)
