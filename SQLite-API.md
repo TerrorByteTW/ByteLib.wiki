@@ -167,7 +167,17 @@ List<MigrationStep> steps = List.of(
 This migration on version 1 would create a regions table, and on version 2 would create a regions index using `rtree`. Once you have this list of `MigrationStep`s created, initialize a `UserVersionMigrator` and call its `migrate` method, providing your instance of `SqliteDatabase` as its sole parameter
 
 ```java
-new UserVersionMigrator(steps).migrate(db);
+new UserVersionMigrator("anchor_table", steps).migrate(db);
 ```
 
 The migrator will automatically look at your DB's version and run the migrations that need to be ran. The version is stored in the `user_version` PRAGMA, so it is recommended not to manually change this value _ever_.
+
+To prevent the migrator from attempting to run migrations on a brand new DB, it requires an "anchor table" to look up. The anchor table is just a table that should exist in the database. If it doesn't exist (i.e. the database has never been created), then migrations are skipped.
+
+> [!IMPORTANT]
+> Because migrations are skipped if an anchor table doesn't exist (By design), you should create your DB schema **AFTER** you call the `UserVersionMigrator`. Creating the schema and then calling the migrator may cause the migrator to run migrations on tables that don't need it.
+> 
+> There are two design patterns you can choose here:
+> 
+> 1. Create a base schema for the first version of your plugin. Create migrations that you expect to be run even if the plugin is being ran for the first time. Doing this means you can never touch your base schema ever again, and all changes to the DB must be done via migrations. As well, first-time setup is done primarily through migrations and not your schema.
+> 2. Have a base schema that is always the "most recent" schema so new databases are created correctly the first time. Create migrations that are only meant for existing databases. Create schema only after migrations are called that way it doesn't attempt to migrate them the first time.
