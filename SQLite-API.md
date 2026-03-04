@@ -181,3 +181,5 @@ To prevent the migrator from attempting to run migrations on a brand new DB, it 
 > 
 > 1. Create a base schema for the first version of your plugin. Create migrations that you expect to be run even if the plugin is being ran for the first time. Doing this means you can never touch your base schema ever again, and all changes to the DB must be done via migrations. As well, first-time setup is done primarily through migrations and not your schema.
 > 2. Have a base schema that is always the "most recent" schema so new databases are created correctly the first time. Create migrations that are only meant for existing databases. Create schema only after migrations are called that way it doesn't attempt to migrate them the first time.
+> 
+> TerrorByteTW plugins follow the 2nd design pattern, but you can choose whatever you want.
