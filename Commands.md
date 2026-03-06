@@ -81,7 +81,7 @@ public final class CommandsAPICommandRegistration implements CommandRegistration
                                             return 1;
                                         }))));
 
-        commands.register(root.build().build());
+        commands.register(root.toCommandNode());
     }
 }
 ```
@@ -94,7 +94,7 @@ They both look similar, but the Commands API command has slightly less boilerpla
 
 ## Quick Start
 
-To register a command with the Commands API, create a class that implements CommandRegistration, then override the `register(Commands command)` method with your Command registration.
+To register a command with the Commands API, create a class that implements the `CommandRegistration` interface, then override the `register(Commands command)` method with your Command registration.
 
 ```java
 package org.reprogle.bytelib.commands.examples;
@@ -141,7 +141,7 @@ public final class ExampleGuildCommandRegistration implements CommandRegistratio
                                 )))
                                 .executes(ctx -> 1)));
 
-        commands.register(root.build().build());
+        commands.register(root.toCommandNode());
     }
 }
 ```
@@ -154,7 +154,7 @@ Read below to understand how the Commands API differs from Brigadier, how it's s
 
 The Commands API utilizes ByteLib's own `PluginLifecycle` API surface internally. It creates a lifecycle class called `CommandsLifecycle` which registers each command during `onEnable()`. 
 
-For the Commands API to find and register your Command, you must implement the `CommandRegistration` class from ByteLib. Implementing that class requires you to override the `register(Commands commands)` method, which serves as your Command's registration entry point.
+For the Commands API to find and register your Command, you must implement the `CommandRegistration` interface from ByteLib. Implementing that class requires you to override the `register(Commands commands)` method, which serves as your Command's registration entry point.
 
 Use the `CommandDsl` class to create a command. `CommandDsl` is the main class that is used to create Commands API commands.
 
@@ -164,13 +164,10 @@ public final class MyCommandRegistration implements CommandRegistration {
     @Override
     public void register(Commands commands) {
         LiteralNode root = CommandDsl.literal("myCommand");
-        commands.register(root.build().build());
+        commands.register(root.toCommandNode());
     }
 }
 ```
-
-> [!NOTE]
-> It's important to call `build()` twice on the `LiteralNode` returned by `CommandDsl`. The first `build()` converts it to a Brigadier `LiteralCommandNode<CommandSourceStack>`, and the second `build()` actually builds the command.
 
 ### Using Dependency Injection
 
@@ -191,7 +188,7 @@ public final class MyCommandRegistration implements CommandRegistration {
     @Override
     public void register(Commands commands) {
         LiteralNode root = CommandDsl.literal("myCommand");
-        commands.register(root.build().build());
+        commands.register(root.toCommandNode());
     }
 }
 ```
@@ -232,7 +229,7 @@ Example:
 The Commands API supports two ways of executing a command.
 
 ### Inline lambda
-Inline lambda's provide the `ExecutionContext` for a command, but do not provide any other functionality. Use this for simple commands that don't require any complex logic.
+Inline lambda's provide the `CommandContext<CommandSourceStack>` for a command, but do not provide any other functionality. Use this for simple commands that don't require any complex logic.
 
 ```java
 .executes(ctx -> {
@@ -251,7 +248,7 @@ To use a Callback class, first create a constructor for your `CommandsRegistrati
 
 Create a new class and ensure it implements `CommandCallback`. `CommandCallback` classes require an `execute(CommandContext<CommandSourceStack> context)` method. However, they are also able to inject dependencies in their constructor (Thanks to the `CommandFactory` you provided to the `LiteralNode`'s `executes()` method).
 
-Below is an example of a `CommandCallback` class. This would be passed into the `executes()` method in your `CommandRegistration` and executed from there:
+Below is an example of a `CommandCallback` class. This would be passed into the `executes()` method in your `CommandRegistration` implementation and executed from there:
 
 ```java
 public class MyCommandCallback implements CommandCallback {
@@ -273,6 +270,98 @@ public class MyCommandCallback implements CommandCallback {
 }
 
 ```
+
+### Inherited executors
+
+One special feature of ByteLib that Brigadier does not support is "inherited executors". For example, let's say you are making a command that has a bunch of optional arguments but you want the same handler to handle it. You'd have to define the same ".executes()" lambda on every single node of the tree. With ByteLib, the Commands API will automatically pass down the parent node's `.executes()` method to branches in the tree unless explicitly overridden. Take this snippet from the "Honeypot" plugin:
+
+```java
+.then(
+    CommandDsl.literal("history")
+        .requires(
+            PermissionChecks.anyOf(
+                PermissionChecks.permission("honeypot.history"),
+                PermissionChecks.permission("honeypot.*"),
+                PermissionChecks.isOp()
+            )
+        )
+        .then(
+            CommandDsl.argument("action", StringArgumentType.string())
+                .suggests(
+                    Suggest.fixedWithTooltip(List.of(
+                            Suggest.suggestion("delete", Component.text("Delete history record for a player")),
+                            Suggest.suggestion("query", Component.text("Query history for a player")),
+                            Suggest.suggestion("purge", Component.text("Purges all history for all players"))
+                        )
+                    )
+                )
+                .then(
+                    CommandDsl.argument("player", ArgumentTypes.player())
+                        .suggests(
+                            Suggest.dynamic(
+                                (ctx, remaining) ->
+                                    Bukkit.getOnlinePlayers()
+                                        .stream()
+                                        .filter(player -> player.getName().startsWith(remaining))
+                                        .map(player -> Suggest.suggestion(player.getName()))
+                                        .toList()
+                            )
+                        )
+                        .then(
+                            CommandDsl.argument("count", IntegerArgumentType.integer(1, 100000))
+                        )
+                )
+                .executes(HoneypotHistory.class, factory))
+)
+```
+
+Without inherited executors, you'd have to write this instead:
+
+```java
+.then(
+    CommandDsl.literal("history")
+        .requires(
+            PermissionChecks.anyOf(
+                PermissionChecks.permission("honeypot.history"),
+                PermissionChecks.permission("honeypot.*"),
+                PermissionChecks.isOp()
+            )
+        )
+        .then(
+            CommandDsl.argument("action", StringArgumentType.string())
+                .suggests(
+                    Suggest.fixedWithTooltip(List.of(
+                            Suggest.suggestion("delete", Component.text("Delete history record for a player")),
+                            Suggest.suggestion("query", Component.text("Query history for a player")),
+                            Suggest.suggestion("purge", Component.text("Purges all history for all players"))
+                        )
+                    )
+                )
+                .executes(HoneypotHelp.class, factory)
+                .then(
+                    CommandDsl.argument("player", ArgumentTypes.player())
+                        .suggests(
+                            Suggest.dynamic(
+                                (ctx, remaining) ->
+                                    Bukkit.getOnlinePlayers()
+                                        .stream()
+                                        .filter(player -> player.getName().startsWith(remaining))
+                                        .map(player -> Suggest.suggestion(player.getName()))
+                                        .toList()
+                            )
+                        )
+                        .executes(HoneypotHistory.class, factory)
+                        .then(
+                            CommandDsl.argument("count", IntegerArgumentType.integer(1, 100000))
+                                .executes(HoneypotHistory.class, factory)
+                        )
+                )
+                .executes(HoneypotHistory.class, factory))
+        .executes(HoneypotHelp.class, factory)
+)
+```
+
+Every single tree needs an execute branch in Brigadier. In ByteLib, the parent's executor is passed down unless it's overridden by an explicit call to `executes()`. This happens automatically and cannot be disabled.
 
 ---
 
@@ -328,7 +417,7 @@ for (String module : modules) {
 
 `.then()` takes either a `LiteralNode` or an `ArgumentNode`, both of which are created by using `CommandDsl`. If you look carefully, the inside of `.then()` looks exactly like a regular command, and that's because it is! 
 
-When a player runs "/money" in game and then presses the spacebar to go to the next argument, the game will allow them to enter a Player. You'll notice that the argument's value is stored in the `ExecutionContext`. Argument resolution and types are beyond the scope of this guide, [see Paper's documentation on Arguments and `ArgumentType`s](https://docs.papermc.io/paper/dev/command-api/arguments/minecraft/) for more information.
+When a player runs "/money" in game and then presses the spacebar to go to the next argument, the game will allow them to enter a Player. You'll notice that the argument's value is stored in the `CommandContext<CommandSourceStack>`. Argument resolution and types are beyond the scope of this guide, [see Paper's documentation on Arguments and `ArgumentType`s](https://docs.papermc.io/paper/dev/command-api/arguments/minecraft/) for more information.
 
 ## Argument suggestions
 
@@ -417,11 +506,6 @@ Then add the returned `CommandRegistration` to your DI registration set (pattern
 
 ```java
 public final class YourPluginCommandsModule extends AbstractModule {
-    @Override
-    protected void configure() {
-        Multibinder.newSetBinder(binder(), CommandRegistration.class);
-    }
-
     @ProvidesIntoSet
     CommandRegistration provideGuildRegistration(CommandFactory factory) {
         LiteralNode root = CommandDsl.literal("guild")
@@ -431,6 +515,18 @@ public final class YourPluginCommandsModule extends AbstractModule {
 
         return new DslCommandRegistration(root);
     }
+}
+```
+
+To actually have that command be picked up by ByteLib when your plugin loads, you must add that module to your Wiring class (See the "Bootstrapping a Plugin" page for more info): 
+
+```java
+@Override
+public List<Module> modules(PluginMeta meta, Path dataDir, ComponentLogger logger) {
+    return List.of(
+            new YourPluginModule(),
+            new YourPluginCommandsModule()
+    );
 }
 ```
 
