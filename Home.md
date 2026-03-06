@@ -1,5 +1,7 @@
 # ByteLib
 
+# The GitHub Wiki is still available, but [a better wiki is available here](https://terrorbytetw.github.io/ByteLib/welcome-to-bytelib.html)!
+
 ByteLib is a shared library for building modern, maintainable Paper plugins. This library is explicitly designed with
 the experimental Paper Plugin API in mind and comes with the following features:
 
