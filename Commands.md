@@ -1,5 +1,8 @@
 # Commands API
 
+> [!WARNING]
+> This is an **extremely dense** wiki page, and some information may be inaccurate. If you find inaccuracies, please report them by opening an issue!
+
 ByteLib's Commands API is a DSL for Brigadier that makes command authoring easier while still providing all the amazing features Brigadier offers over the legacy `CommandExecutor` API in Spigot.
 
 ### Key capabilities
